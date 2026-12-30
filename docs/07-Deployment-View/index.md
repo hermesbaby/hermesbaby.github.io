@@ -8,7 +8,7 @@ The deployment view describes:
 
 Often systems are executed in different environments, e.g. development environment, test environment, production environment. In such cases you should document all relevant environments.
 
-Especially document the deployment view when your software is executed as distributed system with more then one computer, processor, server or container or when you design and construct your own hardware processors and chips.
+Especially document the deployment view when your software is executed as distributed system with more than one computer, processor, server or container or when you design and construct your own hardware processors and chips.
 
 From a software perspective it is sufficient to capture those elements of the infrastructure that are needed to show the deployment of your building blocks. Hardware architects can go beyond that and describe the infrastructure to any level of detail they need to capture.
 
@@ -17,11 +17,11 @@ Add {ref}`sec_deployment_view`, see [arc42-guideline](https://docs.arc42.org/sec
 ```
 
 (sec_deployment_level_1)=
-## Infrastructure Level  1
+## Infrastructure Level 1
 
 (fig_deployment_diagram)=
 ```{drawio-figure} _figures/deployment_diagram.drawio
-Deployment-Diagramm
+Deployment diagram
 ```
 
 (sec_deployment_level_2)=

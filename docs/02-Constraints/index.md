@@ -23,7 +23,7 @@ Constraints limit the solution space for HermesBaby's architecture and implement
 * - Git executable required on build hosts that inject metadata
   - HermesBaby injects build-time metadata (commit hash, branch name, tags) from the local Git repository into the generated documentation. The `git` executable must be available and the working directory must be inside a Git repository.
 * - SSH client and configured key required for `hb publish`
-  - Publishing transfers artefacts to a remote host via SCP/SSH. A compatible SSH client and a private key file must be present and configured in `.hermesbaby` before publishing can succeed.
+  - Publishing transfers artefacts to a remote host via SSH. A compatible SSH client and a private key file must be present and configured in `.hermesbaby` before publishing can succeed.
 * - Windows 10+ and Linux (Debian/Ubuntu) are the supported operating systems
   - HermesBaby is tested on these two platforms. macOS may work but is not an officially supported target. CI runners are assumed to be Linux-based.
 * - Build must succeed without internet access after initial dependency installation
@@ -63,7 +63,7 @@ Constraints limit the solution space for HermesBaby's architecture and implement
 * - Documentation source files are authored in MyST Markdown
   - All user-facing documentation content is written in `.md` files using MyST Markdown directives. Pure reStructuredText (`.rst`) source files are not a supported authoring target.
 * - Block diagrams are DrawIO files; sequence diagrams are PlantUML files
-  - `.drawio` files are used for context, container, and component diagrams. `.puml` files are used for sequence, dynamic, and UML diagrams. This split follows the CLAUDE.md authoring conventions for this document.
+  - `.drawio` files are used for context, container, and component diagrams. `.puml` files are used for sequence, dynamic, and UML diagrams. This split matches the diagram prefixes in the {ref}`authoring conventions <sec_authoring_conventions>`.
 * - Semantic versioning (MAJOR.MINOR.PATCH)
   - HermesBaby releases follow semantic versioning. A MAJOR bump signals breaking changes in the CLI interface or `.hermesbaby` configuration format.
 ```
