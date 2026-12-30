@@ -1,51 +1,30 @@
 (sec_authoring_guide)=
 # MyST Markdown Reference
 
-MyST Markdown extends CommonMark with directives, roles, and cross-referencing for technical
-documentation. This page is the complete syntax reference: if you are new to MyST, start with
-[MyST Markdown Basics](basics.md), then return here as you need more features.
+MyST Markdown extends CommonMark with directives, roles, and cross-references for technical
+documentation. This page is the reference for everyday syntax. If you are new to MyST, start with
+[MyST Markdown Basics](basics.md). Tabs, grids, math, data tables, variables, and executable code
+are described in [Extended Features](extended-features.md).
 
 ## Reference index
 
-### Pages and document structure
+* Pages: {ref}`ref_document_structure`, {ref}`ref_toctree`, {ref}`ref_headings`,
+  {ref}`ref_frontmatter`, {ref}`ref_html_comments`
+* Text: {ref}`ref_paragraphs`, {ref}`ref_lists`, {ref}`ref_definition_lists`,
+  {ref}`ref_blockquotes`, {ref}`ref_footnotes`
+* References: {ref}`ref_links`, {ref}`ref_cross_references`, {ref}`ref_citations`,
+  {ref}`ref_glossary`
+* Figures: {ref}`ref_figures`, {ref}`ref_drawio_figures`, {ref}`ref_uml`
+* Tables and code: {ref}`ref_tables`, {ref}`ref_code`
+* Callouts: {ref}`ref_admonitions`, {ref}`ref_todo`, {ref}`ref_card`
+* Syntax: {ref}`ref_directives`, {ref}`ref_roles`, {ref}`ref_quick_reference`
 
-* {ref}`ref_document_structure`
-* {ref}`ref_headings`
-* {ref}`ref_toctree`
-* {ref}`ref_paragraphs`
+---
 
-### Everyday Markdown
-
-* {ref}`ref_lists`
-* {ref}`ref_links`
-* {ref}`ref_code`
-* {ref}`ref_blockquotes`
-
-### Figures and structured content
-
-* {ref}`ref_figures`
-* {ref}`ref_drawio_figures`
-* {ref}`ref_tables`
-
-### Cross-references and citations
-
-* {ref}`ref_cross_references`
-* {ref}`ref_citations`
-* {ref}`ref_footnotes`
-
-### Other MyST features
-
-* {ref}`ref_admonitions`
-* {ref}`ref_directives`
-* {ref}`ref_roles`
-* {ref}`ref_definition_lists`
-* {ref}`ref_frontmatter`
-* {ref}`ref_html_comments`
-
-## Markdown and page structure
+## Pages
 
 (ref_document_structure)=
-## Document Structure
+### Document Structure
 
 Every file is a self-contained page. The minimal skeleton looks like this:
 
@@ -59,8 +38,7 @@ First paragraph of content.
 (ref_toctree)=
 ### Table of Contents: `{toctree}`
 
-Every section index file defines which child pages appear under it using the `{toctree}`
-directive:
+Every section index file lists its child pages in a `{toctree}` directive:
 
 ````markdown
 ```{toctree}
@@ -68,161 +46,295 @@ directive:
 
 01-Introduction/index
 02-Setup/index
-03-Reference/index
+Reference manual <03-Reference/index>
 ```
 ````
 
-Paths are relative to the current file and omit the `.md` extension. The `:hidden:` option keeps
-the entries out of the rendered page body while still building the navigation tree.
+Paths are relative to the current file and omit the `.md` extension. The form `Title <path>` shows
+another title in the navigation.
 
----
+| Option | Effect |
+| :----- | :----- |
+| `:maxdepth: 2` | Number of heading levels shown on the page |
+| `:hidden:` | Keeps the entries in the navigation but not on the page |
+| `:caption: Text` | Heading above the entries |
+| `:numbered:` | Numbers the sections |
+| `:titlesonly:` | Shows page titles only |
+
+A page that is missing from every `{toctree}` fails the build, unless its front matter contains
+`orphan: true`.
 
 (ref_headings)=
-## Headings
+### Headings
 
-Use ATX-style headings. Each file should have exactly one H1 (`#`) as its page title. Subsequent
-levels provide section hierarchy:
+Use `#` characters. Each file should have exactly one title (`#`):
 
 ```markdown
-# Page Title (H1 — one per file)
-## Major Section (H2)
-### Subsection (H3)
-#### Minor subsection (H4)
+# Page Title
+## Major Section
+### Subsection
+#### Minor Subsection
 ```
 
-```{note}
-Heading levels also determine navigation depth. Avoid skipping levels (e.g. jumping from `##`
-to `####`).
+```{attention}
+Do not skip a level, such as going from `##` to `####`. The build reports a warning and fails.
+```
+
+(ref_frontmatter)=
+### File Front Matter
+
+Front matter is a block of YAML between `---` lines at the very top of a file. It is optional:
+
+```yaml
+---
+orphan: true
+---
+```
+
+`orphan: true` marks a page that is intentionally not part of any `{toctree}`, such as a draft.
+
+(ref_html_comments)=
+### Comments
+
+HTML comments hide editorial notes or disabled content, including whole directives:
+
+````html
+<!--
+```{todo}
+Add an example project walkthrough.
+```
+-->
+````
+
+For a single line, start it with `%`:
+
+```markdown
+% This line does not appear in the output.
 ```
 
 ---
 
-(ref_paragraphs)=
-## Paragraphs and Basic Inline Formatting
+## Text
 
-Separate paragraphs with a blank line. Inline formatting:
+(ref_paragraphs)=
+### Paragraphs and Inline Formatting
+
+Separate paragraphs with a blank line.
 
 | Effect | Syntax | Result |
-| ------ | ------ | ------ |
+| :----- | :----- | :----- |
 | Bold | `**text**` | **text** |
 | Italic | `*text*` | *text* |
 | Inline code | `` `code` `` | `code` |
+| Subscript | `` H{sub}`2`O `` | H{sub}`2`O |
+| Superscript | `` m{sup}`2` `` | m{sup}`2` |
+| Keyboard key | `` {kbd}`Ctrl+S` `` | {kbd}`Ctrl+S` |
+| Abbreviation | `` {abbr}`SoI(System of Interest)` `` | {abbr}`SoI(System of Interest)` |
 
-Inline code (backtick) is the most common inline element — use it for identifiers, file names,
-configuration keys, and technical terms.
+Use inline code for identifiers, file names, configuration keys, and technical terms. The full form
+of an abbreviation appears when the reader points at it.
 
----
+Hermesbaby replaces a few character sequences in running text, for example `(c)` with (c), `+-`
+with +-, and `--` with a dash. Put the text in backticks to keep it unchanged.
 
 (ref_lists)=
-## Lists
-
-### Unordered Lists
-
-Use `*` as the bullet marker (see [Conventions](conventions.md) for the rationale):
-
-```markdown
-* System Engineering
-* Software Engineering
-* Hardware Engineering
-```
-
-### Ordered Lists
-
-```markdown
-1. Define the system boundary
-2. Identify stakeholders
-3. Elicit requirements
-```
-
-### Nested Lists
-
-Indent with two spaces to nest:
+### Lists
 
 ```markdown
 * Engineering disciplines
   * System Engineering
   * Software Engineering
 * Management disciplines
-  * Risk Management
-```
 
-```{note}
-Keep nesting shallow. Two levels is usually enough; three or more levels is a sign the content
-wants to be a subsection instead.
-```
+1. Define the system boundary
+2. Identify stakeholders
 
-### Task Lists
-
-Checkbox lists mark completion status (used primarily in requirement checklists):
-
-```markdown
 * [x] Done
 * [ ] Not yet done
 ```
 
+Indent with two spaces to nest an item under `*`, and with three spaces under `1.`. Two levels are
+usually enough; deeper content is often better as a subsection.
+
+(ref_definition_lists)=
+### Definition Lists
+
+For term and definition pairs within a page:
+
+```markdown
+`method_name(arg)`
+: What the method returns or does.
+
+`another_method()`
+: Another definition. It can span
+  multiple lines.
+```
+
+(ref_blockquotes)=
+### Blockquotes
+
+```markdown
+> A system is an arrangement of parts or elements that together exhibit behavior
+> or meaning that the individual parts do not.
+> (Quote from {cite}`example_source`)
+```
+
+(ref_footnotes)=
+### Footnotes
+
+Place a marker in the text and define the note anywhere in the file:
+
+```markdown
+This concept[^fn1] is important.
+
+[^fn1]: Full explanation of the concept.
+```
+
+The note appears at the bottom of the page. Use footnotes for details that would interrupt the main
+text.
+
 ---
 
+## Links and references
+
 (ref_links)=
-## Links
-
 ### External and Page-Relative Links
-
-Standard Markdown link syntax:
 
 ```markdown
 [Link text](https://example.com)
-[Relative page link](../other-folder/index.md)
+[Another page](../other-folder/index.md)
+[](../other-folder/index.md)
+<https://mystmd.org>
 ```
 
-For bare URLs that should be clickable as-is, use angle brackets:
+An empty link text shows the title of the target page. A web address without brackets becomes a
+link as well.
+
+To link to a page by its path from the source directory, use `{doc}`:
 
 ```markdown
-<https://mystmd.org>
+See {doc}`/12-Glossary/index` for all terms.
+```
+
+To offer a file for download, use `{download}`:
+
+```markdown
+Get the {download}`specification <_attachments/spec.pdf>`.
 ```
 
 (ref_cross_references)=
 ### Cross-Reference Labels
 
-This is the primary way to link between pages in MyST. First, place a **label** immediately
-before the heading or element you want to target:
+Put a **label** directly above the heading or element you want to refer to:
 
 ```markdown
 (sec_contribution_guide)=
 ## Contribution Guide
 ```
 
-Then reference it from anywhere using the `{ref}` role:
+Then refer to it from any page:
 
-```markdown
-See {ref}`sec_contribution_guide` for details.
+| Syntax | Result |
+| :----- | :----- |
+| `` {ref}`sec_contribution_guide` `` | Link with the section title or caption as text |
+| `` {ref}`how to contribute <sec_contribution_guide>` `` | Link with your own text |
+| `` {numref}`fig_my_diagram` `` | Link with the number, such as "Fig. 3" |
+| `` {numref}`Diagram %s <fig_my_diagram>` `` | Link with your own text around the number |
+
+`{numref}` works for figures, tables, and code blocks. The target needs a caption. An unknown label
+fails the build.
+
+```{attention}
+Links to a heading by its text, such as `[link](#contribution-guide)`, do not work. Use a label.
 ```
 
-The rendered output becomes a hyperlink with the section's title as text.
+See [Conventions](conventions.md) for the naming of labels, and {ref}`sec_other_documents` for links
+into other documents.
 
-For numbered figures, use `{numref}` instead:
+(ref_link_roles)=
+### Tickets, People, and Repositories
+
+| Role | Example | Links to |
+| :-- | :-- | :-- |
+| `{jira}` | `` {jira}`PRJ-123` `` | A ticket in Jira |
+| `{issue}` | `` {issue}`42` `` | A ticket in another issue tracker |
+| `{user}` | `` {user}`jdoe` `` | The profile of a person |
+| `{repo}` | `` {repo}`my-org/my-repo` `` | A repository |
+| `{job}` | `` {job}`my-org/my-repo` `` | A build job |
+
+The text appears exactly as you write it. To show something else, put the target in angle brackets:
+`` {user}`Jane Doe <jdoe>` ``. Where the links point to is set in {ref}`sec_link_patterns`.
+
+(ref_glossary)=
+### Glossary
+
+Define terms in a `{glossary}` directive:
+
+````markdown
+```{glossary}
+Digital Twin
+    A digital representation of a physical object.
+
+Data Model
+    The structure of the stored data. See also {term}`Digital Twin`.
+```
+````
+
+Link to a term from any page:
 
 ```markdown
-The diagram {numref}`fig_my_diagram` shows the architecture.
+The {term}`Digital Twin` is updated daily. All {term}`digital twins <Digital Twin>` are stored.
 ```
 
-See [Conventions](conventions.md) for the full label naming policy.
+(ref_citations)=
+### Citations and Bibliography
+
+Store BibTeX entries in `docs/bibliography.bib`, or in several files under `docs/bibliography/`.
+Cite an entry by its key:
+
+| Syntax | Result |
+| :----- | :----- |
+| `` {cite}`arc42` `` or `` {cite:p}`arc42` `` | {cite:p}`arc42` |
+| `` {cite:t}`arc42` `` | {cite:t}`arc42` |
+
+Hermesbaby generates the label in the brackets. To choose it yourself, add the field `label` or
+`shorthand` to the entry. `label` takes precedence:
+
+```bibtex
+@misc{sla,
+  title  = {Service Level Agreement},
+  author = {Example Author},
+  year   = {2026},
+  label  = {SLA}
+}
+```
+
+This entry is cited as `[SLA]`.
+
+To display the cited works, add one page with the `{bibliography}` directive to the toctree:
+
+````markdown
+# Bibliography
+
+```{bibliography}
+```
+````
+
+For an example, see [this project's bibliography page](../99-Appendix/04-Bibliography/index.md).
 
 ---
 
+## Figures and diagrams
+
+All images live in a `_figures/` folder next to the page. Embed them with a directive, not with
+plain Markdown image syntax: a directive gives you a caption, a number, and layout options.
+
 (ref_figures)=
-## Figures
-
-All figures — raster images, exported SVGs, and DrawIO source files — live in a `_figures/`
-subfolder next to your `index.md` and are embedded with a directive, not plain Markdown image
-syntax. Directives give you captions, cross-reference labels, and layout options.
-
-### `{figure}` — Images and Exported SVGs
-
-Use `{figure}` for any static image file (`.png`, `.svg`, `.jpg`, `.drawio.svg`):
+### `{figure}` — Images
 
 ````markdown
 (fig_my_diagram)=
-```{figure} _figures/my-diagram.png
+```{figure} _figures/my_diagram.png
 :align: center
 :width: 80%
 
@@ -230,89 +342,72 @@ Caption text that appears below the image.
 ```
 ````
 
-The `(fig_my_diagram)=` line directly above the directive creates an anchor so you can
-cross-reference this figure from anywhere:
+The label above the directive lets you refer to the figure:
 
 ```markdown
 As shown in {numref}`fig_my_diagram`, the system has three layers.
 ```
 
-Common options:
-
 | Option | Example | Effect |
-| ------ | ------- | ------ |
+| :----- | :------ | :----- |
 | `:align:` | `center` | Horizontal alignment (`left`, `center`, `right`) |
 | `:width:` | `80%` or `15cm` | Rendered width |
 | `:scale:` | `60%` | Scale relative to original size |
-| `:alt:` | `"a graph"` | Accessibility / screen-reader text |
-| `:name:` | `fig_my_name` | Inline label, alternative to the `(label)=` prefix |
-
-### DrawIO File Formats Compared
-
-DrawIO diagrams can be committed and embedded in three ways. Each has different trade-offs for
-git, IDE preview, and build complexity:
-
-| Aspect | `.drawio.png` | `.drawio.svg` | `.drawio` |
-| ------ | :-----------: | :-----------: | :-------: |
-| Directive | `{figure}` | `{figure}` | `{drawio-figure}` |
-| Git diff | binary — no diff | text-based XML diff | text-based XML diff |
-| Git LFS needed | recommended | no | no |
-| IDE / GitHub preview | instant raster preview | renders as vector | renders as diagram (GitHub) |
-| Vector / scalable | no | yes | yes |
-| Print / high-DPI quality | limited by export resolution | crisp at any size | crisp at any size |
-| Build-time dependency | none | none | DrawIO plugin required |
-| Multi-page support | one export per page | one export per page | `:page-name:` selects page |
-| Hyperlinks in diagram | lost on export | lost on export | preserved |
-| Embedded source in file | yes (in PNG metadata) | yes (in SVG XML) | the file is the source |
-
-**`.drawio.png`** — Simplest to preview everywhere but bloats the repository over time and
-produces binary diffs. Export at 2× or higher resolution to stay readable on high-DPI screens.
-Use only when the build environment has no SVG renderer or when a raster is explicitly required.
-
-**`.drawio.svg`** — Best default for most diagrams. Scales losslessly, diffs as text, previews
-in the IDE and on GitHub, and requires no build plugin. The SVG file also carries the DrawIO
-XML source in an embedded attribute, so the original diagram is always recoverable. Use `{figure}`
-to embed it:
-
-````markdown
-```{figure} _figures/architecture.drawio.svg
-:align: center
-:width: 90%
-
-System context overview.
-```
-````
-
-**`.drawio`** — Use when you need multi-page navigation or hyperlinks between diagram nodes. The
-`{drawio-figure}` plugin renders the raw source server-side during the build.
+| `:alt:` | `A graph` | Text for screen readers |
+| `:name:` | `fig_my_name` | Label, alternative to the line `(label)=` |
+| `:class:` | `inline-svg` | Embeds an SVG into the page, see {ref}`ref_svg_links` |
 
 (ref_drawio_figures)=
-### `{drawio-figure}` — DrawIO Source Diagrams
+### DrawIO Diagrams
 
-Use `{drawio-figure}` when you want to embed a `.drawio` file directly — the plugin renders it
-server-side and preserves navigation links between diagram pages:
+(ref_drawio_formats)=
+#### File formats
+
+```{important}
+Every format needs draw.io on the computer that builds. Hermesbaby also exports `.drawio.svg` and
+`.drawio.png` files again from the diagram stored inside them.
+```
+
+| Aspect | `.drawio.svg` | `.drawio` | `.drawio.png` |
+| ------ | :-----------: | :-------: | :-----------: |
+| Directive | `{figure}` | `{drawio-figure}` | `{figure}` |
+| Preview in the editor and on GitHub | yes | with an extension only | yes |
+| Several pages or layers | first page only | selectable | first page only |
+| Changes readable in git | as XML | as XML | no |
+
+`.drawio.svg` is the best default. Use `.drawio` when one file holds several pages or layers. Use
+`.drawio.png` only when another tool requires a PNG file.
+
+#### `{drawio-figure}`
 
 ````markdown
 (fig_architecture_overview)=
 ```{drawio-figure} _figures/architecture.drawio
 :page-name: Overview
+:width: 90%
 
-Caption text.
+Architecture overview.
 ```
 ````
 
-The `:page-name:` option selects which tab of the multi-page DrawIO file to render. If the file
-has only one page the option can be omitted.
+All options of `{figure}` work here too, plus these:
 
-```{note}
-If you exported a DrawIO diagram as a static `.drawio.svg` file, use the plain `{figure}`
-directive instead — `{drawio-figure}` expects the raw `.drawio` XML source.
-```
+| Option | Example | Effect |
+| :----- | :------ | :----- |
+| `:page-name:` | `Overview` | Page of the file, by name |
+| `:page-index:` | `1` | Page of the file, by number, starting at 0. Not together with `:page-name:` |
+| `:layer-selection:` | `0,2` | Shows only these layers, starting at 0 |
+| `:transparency:` | `true` | Transparent background |
+| `:export-scale:` | `200` | Export scale in percent |
+| `:export-width:`, `:export-height:` | `800` | Export size in pixels |
+| `:format:` | `png` | `svg`, `png`, `jpg`, or `pdf`. Default for HTML is `svg`; PDF builds always use `pdf` |
+
+`{drawio-image}` takes the same options but has no caption and no number.
 
 (sec_inline_drawio_diagrams)=
-### Inline DrawIO Diagrams
+#### Inline DrawIO Diagrams
 
-You can also embed DrawIO XML directly in a fenced block using the `drawio` language:
+You can also store the diagram in the page itself, in a fenced block with the language `drawio`:
 
 ````markdown
 ```drawio locked height=300
@@ -329,12 +424,48 @@ You can also embed DrawIO XML directly in a fenced block using the `drawio` lang
 ```
 ````
 
-No configuration is needed. HermesBaby renders inline diagrams as SVG for HTML and PDF for PDF
-builds. The optional `locked` and `height=N` attributes control the VS Code editor only; they do
-not change the published diagram. Only the first page of a multi-page diagram is rendered.
+The optional words `locked` and `height=N` control the VS Code editor only; they do not change the
+published diagram. Only the first page of a diagram is rendered. Inline diagrams have no caption, no
+number, and no label.
 
-Inline diagrams do not have captions or cross-reference labels. Use `{drawio-figure}` with a
-`.drawio` file when you need those, or need to select a page.
+(ref_svg_links)=
+#### Diagrams with Clickable Links
+
+By default, a diagram appears as an image, and links inside it do nothing. Add
+`:class: inline-svg` to embed the diagram into the HTML page. Its links then work:
+
+````markdown
+```{drawio-figure} _figures/navigation.drawio
+:class: inline-svg
+
+Click a component to open its description.
+```
+````
+
+This works for `{drawio-figure}` and for `{figure}` with any SVG file.
+
+(ref_uml)=
+### PlantUML Diagrams
+
+Embed a `.puml` file, or write the diagram in the page:
+
+````markdown
+(fig_login_sequence)=
+```{uml} _figures/login.puml
+:caption: Login sequence
+:width: 80%
+```
+
+```{uml}
+:caption: Login sequence
+
+@startuml
+User -> System: log in
+@enduml
+```
+````
+
+See {ref}`sec_graphviz` for Graphviz and {ref}`sec_mermaid` for Mermaid.
 
 ---
 
@@ -343,26 +474,8 @@ Inline diagrams do not have captions or cross-reference labels. Use `{drawio-fig
 
 ### Pipe Tables
 
-Standard Markdown pipe syntax works for simple tables with short, plain-text cells:
-
-```markdown
-| Version | Change | Reviewer |
-| ------- | ------ | -------- |
-| 1.0 | Initial release | J. Smith |
-| 1.1 | Added appendix | A. Jones |
-```
-
-#### Column Alignment
-
-Control per-column alignment with colons in the separator row:
-
-| Alignment | Separator syntax | Typical use |
-| --------- | ---------------- | ----------- |
-| Left | `:---` | Text, names, descriptions (default) |
-| Center | `:---:` | Short labels, status values, icons |
-| Right | `---:` | Numbers, versions, sizes |
-
-Example combining all three:
+Use a pipe table when every cell fits on one short line. Colons in the separator row set the
+alignment:
 
 ```markdown
 | Name | Status | Count |
@@ -371,48 +484,58 @@ Example combining all three:
 | Beta | draft | 7 |
 ```
 
-Use pipe tables when the source reads well at a glance — two or three short columns. For longer
-cell content, mixed inline markup, or more than three columns, use `{list-table}` instead.
+| Alignment | Separator | Typical use |
+| :-------- | :-------- | :---------- |
+| Left | `:---` | Text, names |
+| Center | `:---:` | Status values, icons |
+| Right | `---:` | Numbers |
+
+Without colons, columns are centered in the HTML output. The cells of a `{list-table}` are always
+centered there.
+
+To add a caption and a number, wrap the table in a `{table}` directive:
+
+````markdown
+(tab_modules)=
+```{table} Modules and their status
+| Name | Status |
+| :--- | :----: |
+| Alpha | active |
+```
+````
 
 ### `{list-table}` Directive
 
-`{list-table}` is more structured and handles long cell content reliably:
+Use `{list-table}` for long cells, or cells with lists and code blocks:
 
 ````markdown
-```{list-table}
+(tab_versions)=
+```{list-table} Versions
 :header-rows: 1
 
 * - Version
   - Change
-  - Reviewer
-  - Comment
 * - 1.0
   - Initial release
-  - J. Smith
-  - Approved
+* - 1.1
+  - * Added appendix
+    * Corrected figures
 ```
 ````
 
-Each row starts with `* -` and subsequent cells are indented two spaces followed by `-`. The
-`:header-rows: 1` option makes the first row a header. Cells can contain any inline markup,
-code spans, or even nested lists.
+Each row starts with `* -`; further cells start with `-`, indented by two spaces. The text after
+the directive name is the caption; you can leave it out.
+
+For tables from CSV or Excel files and for sortable tables, see {ref}`sec_data_tables`.
 
 ---
 
 (ref_code)=
 ## Code
 
-### Inline Code
-
-Use single backticks for short code snippets, commands, or technical terms inline with text:
-
-```markdown
-Run `git tag -m <msg> <tagname>` to create an annotated tag.
-```
-
 ### Fenced Code Blocks
 
-Use triple backticks with an optional language identifier for multi-line code:
+Use three backticks and the language:
 
 ````markdown
 ```python
@@ -421,30 +544,41 @@ def greet(name: str) -> str:
 ```
 ````
 
-Common language tags used in this project: `python`, `bash`, `json`, `yaml`, `xml`, `cpp`,
-`javascript`, `sql`, `console`, `text`.
-
-For a plain block without highlighting, omit the language tag.
+Common languages are `python`, `bash`, `json`, `yaml`, `xml`, `cpp`, `javascript`, `sql`, `console`,
+`robot`, and `text`. Use `text` for a block without highlighting. The HTML output has a copy button
+on every block.
 
 ### `{code-block}` Directive
 
-The directive form gives you additional options (line numbers, highlighted lines, captions). Use
-it when you need those features; otherwise the fenced form is simpler:
+The directive adds line numbers, highlighted lines, and a caption:
 
 ````markdown
-```{code-block} json
+(lst_greeting)=
+```{code-block} python
 :linenos:
+:emphasize-lines: 2
+:caption: A greeting
 
-{
-    "key": "value"
-}
+def greet(name):
+    return f"Hello, {name}!"
+```
+````
+
+### Code from a File
+
+`{literalinclude}` shows a source file, or a part of it:
+
+````markdown
+```{literalinclude} _listings/startup.py
+:language: python
+:lines: 10-25
+:caption: Startup script
 ```
 ````
 
 ### Nesting Code Inside Directives
 
-If a code block appears *inside* a directive, wrap the outer directive with four backticks so the
-three-backtick fence inside is not misread:
+If a code block appears inside a directive, use more backticks for the outer fence:
 
 `````markdown
 ````{note}
@@ -458,427 +592,147 @@ print("hello")
 
 ---
 
-(ref_blockquotes)=
-## Blockquotes
-
-Use `>` for quotations from external sources:
-
-```markdown
-> A system is an arrangement of parts or elements that together exhibit behavior
-> or meaning that the individual parts do not.
-> (Quote from {cite}`iso_24748_1_2024`)
-```
-
----
-
 (ref_admonitions)=
-## Admonitions
+## Callouts
 
-Admonitions are colored call-out boxes that use the **directive** syntax.
-
-### Standard Admonition Types
+### Admonitions
 
 ````markdown
 ```{note}
-Use `note` for neutral supplemental information.
-```
-
-```{hint}
-Use `hint` to give the reader a helpful tip.
-```
-
-```{important}
-Use `important` for information the reader must not overlook.
-```
-
-```{attention}
-Use `attention` as a lighter-weight alternative to `warning`.
-```
-
-```{warning}
-Use `warning` when incorrect actions could cause problems.
-```
-
-```{danger}
-Use `danger` for irreversible or destructive actions.
+Run `hb html` to build the documentation.
 ```
 ````
 
-```{hint}
-All admonition types accept any MyST content inside them: lists, code blocks, inline roles, and
-even nested directives.
-```
+| Type | Use for |
+| :--- | :------ |
+| `{note}` | Neutral supplemental information |
+| `{hint}`, `{tip}` | Helpful advice |
+| `{important}` | Information the reader must not overlook |
+| `{seealso}` | Related reading |
+| `{attention}`, `{caution}` | Something that needs care |
+| `{warning}` | Actions that could cause problems |
+| `{danger}`, `{error}` | Irreversible or destructive actions |
 
-### Generic `{admonition}` with Custom Title
+Admonitions can contain any MyST content: lists, code blocks, and other directives.
 
-When you want a custom title, use the generic `{admonition}` directive and set `:class:` to a
-standard type name:
+For your own title, use `{admonition}` and set the style with `:class:`:
 
 ````markdown
-```{admonition} Caveat: Build Environment Configuration
+```{admonition} Build Environment
 :class: warning
 
-The `commit ID` of the source code must be recorded at build time.
+Record the commit ID of the source code at build time.
 ```
 ````
 
-### `{todo}` — Editorial Placeholders
+(ref_todo)=
+### Editorial Placeholders: `{todo}`
 
-Use `{todo}` to mark content that still needs to be written. Rendered visibly in draft builds;
-can be suppressed in release builds. Can carry a title:
+Use `{todo}` to mark content that still needs to be written:
 
 ````markdown
 ```{todo}
 Describe the release branching strategy.
 ```
+````
 
-```{todo} Describe Content Creation Process
-Explain how to manage branches and create content.
+`{todolist}` collects all todos of the project on one page:
+
+````markdown
+```{todolist}
+```
+````
+
+Todos appear in every build, including published ones. The directive has no title: text after
+`{todo}` becomes part of the content.
+
+(ref_card)=
+### Cards
+
+`{card}` draws a bordered box. The text after the name is the title and is optional:
+
+````markdown
+```{card} Preview
+This is a preview. It has not been approved yet.
 ```
 ````
 
 ---
+
+## Syntax of extensions
 
 (ref_directives)=
-## Directives
+### Directives
 
-Directives are the core building block of MyST. The syntax is a fenced code block where the
-language is a directive name in curly braces:
+A directive is a fenced block with a name in curly braces:
 
 ````markdown
-```{directive-name} optional-argument
+```{directive-name} argument
 :option-key: option-value
 
-Content body (optional).
+Content (optional).
 ```
 ````
 
-The **argument** goes on the same line as the directive name. **Options** are `:key: value` lines
-immediately after the opening fence, before any blank line. The **content** comes after any
-options and an optional blank line.
+The **argument** goes on the same line as the name. **Options** are `:key: value` lines directly
+after the opening fence. The **content** follows after a blank line.
 
-### Figures and Images
+Directives also work with colons instead of backticks. This is useful when the content contains
+code blocks:
 
-Use `{figure}` for images that need a caption or a cross-reference label:
+`````markdown
+:::{note}
+Here is an example:
 
-````markdown
-(fig_my_diagram)=
-```{figure} _figures/my-diagram.drawio.svg
-:align: center
-:width: 80%
-
-Caption text that appears below the image.
+```python
+print("hello")
 ```
-````
-
-Common figure options:
-
-| Option | Example | Effect |
-| --- | --- | --- |
-| `:align:` | `center` | Horizontal alignment |
-| `:width:` | `80%` or `15cm` | Rendered width |
-| `:scale:` | `60%` | Scale relative to original |
-| `:alt:` | `"a graph"` | Accessibility text |
-| `:name:` | `fig_my_name` | Alternative to the `(label)=` syntax |
-
-The line `(fig_my_diagram)=` directly above the directive creates an anchor for cross-referencing.
-
-### Draw.io Diagrams
-
-For `.drawio` source files with embedded navigation links, use `{drawio-figure}`:
-
-````markdown
-```{drawio-figure} _figures/architecture.drawio
-:page-name: Overview
-
-Caption text.
-```
-````
-
-The `:page-name:` option selects which tab of the DrawIO file to render. For static exported
-`.drawio.svg` files, use the plain `{figure}` directive instead. See
-[Conventions](conventions.md) for details on the two formats.
-
-### UML Diagrams
-
-For PlantUML `.puml` files, use `{uml}`:
-
-````markdown
-```{uml} _figures/sequence.puml
-:caption: Sequence diagram title
-:width: 25cm
-
-```
-````
-
-### Code Blocks with Options
-
-The `{code-block}` directive adds options unavailable in plain fenced blocks:
-
-````markdown
-```{code-block} python
-:linenos:
-:emphasize-lines: 3
-
-def greet(name):
-    # This line is highlighted
-    return f"Hello, {name}!"
-```
-````
-
-### Glossary
-
-Define terms in a `{glossary}` directive:
-
-````markdown
-```{glossary}
-
-My Term
-    This is the definition. It can span multiple paragraphs.
-
-Another Term
-    Another definition. Refer to related terms with {term}`My Term`.
-```
-````
-
-### Card
-
-The `{card}` directive renders a bordered box, useful for prominent notices:
-
-````markdown
-```{card}
-This is a preview of the VITRONIC Engineering Handbook.
-The Handbook has not been approved so that there is no released version yet.
-```
-````
-
----
+:::
+`````
 
 (ref_roles)=
-## Roles (Inline Directives)
+### Roles
 
-Roles are inline elements that produce rich output. The syntax is:
+A role works like a directive within a line of text:
 
 ```text
 {role-name}`content`
 ```
 
-### `{ref}` — Internal Cross-References
-
-```markdown
-See {ref}`sec_authoring_guide` for details.
-```
-
-### `{numref}` — Numbered Figure References
-
-```markdown
-The diagram {numref}`fig_my_diagram` shows the architecture.
-```
-
-### `{term}` — Glossary Terms
-
-Links a term to its definition in the glossary:
-
-```markdown
-The {term}`Digitaler Zwilling` is the core data model.
-```
-
-### `{abbr}` — Abbreviations with Expansions
-
-Renders the abbreviation with a tooltip showing the full form:
-
-```markdown
-The {abbr}`SoI(System of Interest)` defines the scope.
-```
-
-(ref_citations)=
-### `{cite}` — Bibliographic Citations
-
-Links to an entry in the bibliography:
-
-```markdown
-As defined in {cite}`iso_24748_1_2024`, the lifecycle has six stages.
-```
-
-Set a custom citation label for any BibTeX entry with its `label` or `shorthand` field. `label`
-takes precedence; if neither field has a value, HermesBaby uses the generated label as before:
-
-```bibtex
-@misc{sla,
-  title  = {Service Level Agreement},
-  author = {Example Author},
-  year   = {2026},
-  label  = {SLA}
-}
-```
-
-This entry is cited as `[SLA]`.
-
-### Displaying a Bibliography
-
-Add a bibliography page to the toctree and put the `{bibliography}` directive on it to display
-the works cited in your documentation:
-
-````markdown
-# Bibliography
-
-```{bibliography}
-```
-````
-
-For example, see [the project's bibliography page](../99-Appendix/04-Bibliography/index.md).
-BibTeX entries are stored in `docs/bibliography.bib`; cite an entry by its key with `{cite}`.
-
-### `{doc}` — Link to Another Document by Path
-
-Links to another page using its file path relative to the project root:
-
-```markdown
-See {doc}`/12-Glossary/index` for all terms.
-```
-
-### Project-Specific Roles
-
-| Role | Example | Renders as |
-| --- | --- | --- |
-| `{jira}` | `` {jira}`PJBIO-1060` `` | Link to Jira ticket |
-| `{user}` | `` {user}`AMAN` `` | Mention a team member |
-| `{repo}` | `` {repo}`biom/BiomechWebGui` `` | Link to repository |
-| `{param}` | `` {param}`«component» WebGui` `` | Highlight a parameter |
-| `{kbd}` | `` {kbd}`Ctrl+S` `` | Keyboard shortcut: {kbd}`Ctrl+S` |
-| `{download}` | `` {download}`_attachments/spec.pdf` `` | File download link |
+You can define your own roles, see {ref}`sec_custom_extensions`.
 
 ---
 
-(ref_definition_lists)=
-## Definition Lists
-
-For term–definition pairs (API methods, glossary-like content within a page):
-
-```markdown
-`method_name(arg)`:
-: What the method returns or does.
-
-`another_method()`:
-: Another definition. Can span
-  multiple lines.
-```
-
-The term line ends with `:`, and the definition starts with `:` on the next line.
-
----
-
-(ref_footnotes)=
-## Footnotes
-
-Place a footnote marker inline, then define it anywhere in the file:
-
-```markdown
-This concept[^fn1] is important.
-
-[^fn1]: Full explanation of the concept.
-```
-
-The rendered footnote appears at the bottom of the page. Use footnotes for tangential
-clarifications that would interrupt the main flow if inlined.
-
----
-
-(ref_frontmatter)=
-### File Frontmatter
-
-Frontmatter is a YAML block between `---` delimiters at the very top of the file. It is optional
-but used when needed:
-
-```yaml
----
-orphan: true
----
-```
-
-The `orphan: true` key suppresses Sphinx warnings for pages not included in any `{toctree}`. Use
-it for standalone pages or drafts not yet wired into the navigation. See
-[Conventions](conventions.md) for the full policy.
-
----
-
-(ref_html_comments)=
-## HTML Comments
-
-Use HTML comments to hide editorial notes, disabled content, or temporarily disabled directives
-from the rendered output:
-
-```html
-<!--
-This section is intentionally left blank until the review is complete.
--->
-```
-
-Comments also work to disable a directive block:
-
-````html
-<!--
-```{todo}
-Add example project walkthrough
-```
--->
-````
-
----
-
-## Alternative Directive Fence Style
-
-Directives can also use `:::` fences instead of backtick fences. The two styles are equivalent —
-use whichever you prefer, but be consistent within a file:
-
-```markdown
-:::{drawio-figure} _figures/diagrams.drawio
-:page-name: Overview
-:::
-```
-
-The `:::` style is useful when the directive content itself contains backtick fences, avoiding
-ambiguity.
-
----
-
+(ref_quick_reference)=
 ## Quick Reference
 
-| Element | Syntax | When to use |
-| --- | --- | --- |
-| Bold | `**text**` | Emphasize important terms or values |
-| Italic | `*text*` | Titles of external works, gentle emphasis |
-| Inline code | `` `code` `` | File names, identifiers, commands |
-| Fenced code | ` ```lang ` | Multi-line code samples |
-| Code block (options) | ` ```{code-block} lang ` | Line numbers, highlights, captions |
-| Section label | `(sec_name)=` | Before any heading to cross-reference |
-| Figure label | `(fig_name)=` | Before `{figure}` directive |
-| Cross-reference | `` {ref}`sec_name` `` | Link to a labeled section or figure |
-| Numbered fig ref | `` {numref}`fig_name` `` | Reference a numbered figure |
-| Page link | `` {doc}`/path/index` `` | Link to another document by path |
-| List table | ` ```{list-table} ` | All tabular data |
-| Figure | ` ```{figure} path ` | Images with captions |
-| Draw.io figure | ` ```{drawio-figure} path ` | Draw.io source diagrams |
-| UML | ` ```{uml} path ` | PlantUML diagrams |
-| Toctree | ` ```{toctree} ` | Navigation tree in index files |
-| Glossary | ` ```{glossary} ` | Term definitions |
-| Card | ` ```{card} ` | Bordered notice box |
-| Note | ` ```{note} ` | Supplementary information |
-| Hint | ` ```{hint} ` | Helpful tip |
-| Important | ` ```{important} ` | Must-not-overlook information |
-| Attention | ` ```{attention} ` | Must-read before proceeding |
-| Warning | ` ```{warning} ` | Hazards or actions that cause problems |
-| Danger | ` ```{danger} ` | Irreversible or destructive actions |
-| Custom admonition | ` ```{admonition} Title ` | Admonition with a custom title |
-| Todo | ` ```{todo} ` | Placeholder for missing content |
-| Glossary term | `` {term}`Term` `` | Link to glossary entry |
-| Abbreviation | `` {abbr}`ABC(Full Name)` `` | First use of an acronym |
-| Citation | `` {cite}`bib-key` `` | Cite a bibliography entry |
-| Jira ticket | `` {jira}`PJBIO-1234` `` | Reference a Jira issue |
-| User mention | `` {user}`ABC` `` | Mention a team member |
-| Repository | `` {repo}`biom/repo-name` `` | Link to a repository |
-| Keyboard key | `` {kbd}`Ctrl+C` `` | Keyboard shortcut |
-| Footnote | `[^key]` / `[^key]: text` | Supplementary notes |
-| Definition list | `` `term`: `` / `: definition` | Term–definition pairs within a page |
-| Blockquote | `> text` | Quotations from external sources |
-| HTML comment | `<!-- text -->` | Hide editorial notes or disabled content |
+| Element | Syntax |
+| :--- | :--- |
+| Bold, italic, code | `**text**`, `*text*`, `` `code` `` |
+| Section or figure label | `(sec_name)=`, `(fig_name)=` |
+| Link to a label | `` {ref}`sec_name` `` |
+| Link with a number | `` {numref}`fig_name` `` |
+| Link to a page | `[text](path/index.md)`, `` {doc}`/path/index` `` |
+| Download | `` {download}`file.pdf` `` |
+| Glossary term | `` {term}`Term` `` |
+| Abbreviation | `` {abbr}`ABC(Full Name)` `` |
+| Citation | `` {cite}`key` `` |
+| Ticket, person, repository | `` {jira}`PRJ-1` ``, `` {user}`jdoe` ``, `` {repo}`org/name` `` |
+| Keyboard key | `` {kbd}`Ctrl+C` `` |
+| Footnote | `[^key]` and `[^key]: text` |
+| Navigation | ` ```{toctree} ` |
+| Image with caption | ` ```{figure} path ` |
+| DrawIO diagram | ` ```{drawio-figure} path ` |
+| PlantUML diagram | ` ```{uml} path ` |
+| Table with rich cells | ` ```{list-table} ` |
+| Code with options | ` ```{code-block} python ` |
+| Code from a file | ` ```{literalinclude} path ` |
+| Glossary | ` ```{glossary} ` |
+| Bibliography | ` ```{bibliography} ` |
+| Callout | ` ```{note} `, ` ```{warning} `, … |
+| Callout with own title | ` ```{admonition} Title ` |
+| Placeholder | ` ```{todo} ` |
+| Box | ` ```{card} Title ` |
+| Definition list | `term`, then `: definition` |
+| Blockquote | `> text` |
+| Comment | `<!-- text -->`, `% text` |
