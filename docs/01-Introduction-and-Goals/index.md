@@ -14,10 +14,10 @@ Second, heavyweight modeling tools (Enterprise Architect, IBM Rational Rhapsody,
 
 HermesBaby makes the Docs-as-Code approach turnkey for software and systems engineers, avoiding both failure modes. It provides a CLI-first environment built on Sphinx and MyST Markdown, integrated with Git-based workflows and CI/CD pipelines. Its essential functions are:
 
-1. **Template-based project creation** — `hb new --template <name>` scaffolds a documentation project from a proven template (arc42, user guide, etc.) without configuring a toolchain from scratch.
-2. **Deterministic, CLI-driven builds** — `hb html` invokes a reproducible Sphinx-based build that produces identical output from identical source and configuration.
-3. **Live preview** — `hb html --live` starts a local preview server (default port 1976) that reflects edits in real time, supporting efficient authoring cycles.
-4. **Toolchain validation** — `hb tools check` verifies the availability and version compatibility of all required external tools before a build.
+1. **Template-based project creation** — `hb new --template <name>` scaffolds a documentation project from a proven template (arc42, daily log, etc.) without configuring a toolchain from scratch.
+2. **Deterministic, CLI-driven builds** — `hb html` invokes a reproducible Sphinx-based build that produces the same content from the same source and configuration. Only the embedded build information, such as time and user, differs.
+3. **Live preview** — `hb html-live` starts a local preview server (on a free port unless one is configured) that reflects edits in real time, supporting efficient authoring cycles.
+4. **Toolchain validation** — `hb tools check` verifies that external tools such as Java and draw.io are available before a build.
 5. **Controlled publishing** — `hb publish` transfers built documentation to a target server via SSH and applies access-control artefacts, supporting distribution policies in corporate and regulated environments.
 6. **Kconfig-based project configuration** — A single `.hermesbaby` file drives all document metadata, build paths, publishing targets, and styling, making configuration explicit, versionable, and reproducible.
 

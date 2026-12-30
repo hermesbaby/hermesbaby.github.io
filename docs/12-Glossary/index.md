@@ -15,4 +15,4 @@ role
   A concept of MyST for in-line extension. See [Roles and Directives in the MyST documentation](https://myst-parser.readthedocs.io/en/latest/syntax/roles-and-directives.html#roles-an-in-line-extension-point)
 ```
 
-% The terms defined here can be used in text with the `term`{role} `term`. For example `term`{MyTerm}.
+% The terms defined here can be used in text with the role `term`. For example {term}`MyTerm`.

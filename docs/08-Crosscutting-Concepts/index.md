@@ -9,5 +9,5 @@ Crosscutting Concepts [arc42](https://docs.arc42.org/section-8/)
 ```
 
 ```{todo}
-Add {ref}`sec_crosscutting_concepts`, see [arc42-guideline](https://docs.arc42.org/section-8/). Siehe dazu auch {cite:p}`aim42`.
+Add {ref}`sec_crosscutting_concepts`, see [arc42-guideline](https://docs.arc42.org/section-8/). See also {cite:p}`aim42`.
 ```

@@ -32,7 +32,7 @@ The most important of these requirements have already been described in section 
 
 (fig_quality_scenario_01)=
 ```{uml} _figures/quality_scenario_01.puml
-:caption: Sequenz des Qualitätsscenario 1
+:caption: Sequence of quality scenario 1
 ```
 
 {numref}`fig_quality_scenario_01` shows ...
